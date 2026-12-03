@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>边伯贤 2023 全平台直播合集｜私人影音庫</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0B0D14',
+            panel: '#131722',
+            card: '#1A2030',
+            borderline: '#262E42',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0B0D14;
+      color: #F1F5F9;
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B0D14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2A334B;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .player-aspect {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #05070B;
+    }
+    .player-aspect iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- Top Navigation & Progress Header -->
+  <header class="sticky top-0 z-30 border-b border-borderline bg-obsidian/90 backdrop-blur-md">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-400 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+          <i data-lucide="tv" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white truncate">
+              边伯贤 2023 全平台直播合集
+            </h1>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+              中字 · 23 集
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 truncate">
+            UP主：草原万乡 · BV1cvAZzxEiY · 總片長 16:38:18
+          </p>
+        </div>
+      </div>
+
+      <!-- Progress & Backup Controls -->
+      <div class="flex items-center gap-3 sm:gap-4 flex-wrap">
+        <div class="flex items-center gap-2.5 bg-panel border border-borderline rounded-xl px-3 py-1.5">
+          <div class="text-xs">
+            <span class="text-slate-400">觀看進度</span>
+            <span id="progressText" class="ml-1.5 font-semibold text-indigo-300">0 / 23</span>
+          </div>
+          <div class="w-20 sm:w-28 h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-sky-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <span id="progressPercent" class="text-xs font-medium text-slate-300 w-9 text-right">0%</span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="exportBtn" type="button" title="匯出觀看紀錄與筆記 (JSON)"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-panel hover:bg-card text-slate-300 border border-borderline transition-colors">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">匯出紀錄</span>
+          </button>
+          <label for="importInput" title="匯入備份紀錄 (JSON)"
+            class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-panel hover:bg-card text-slate-300 border border-borderline transition-colors">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">匯入</span>
+          </label>
+          <input id="importInput" type="file" accept="application/json,.json" class="hidden" />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5">
+    <div id="layoutGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Left: Video Player & Episode Controls -->
+      <section id="playerColumn" class="lg:col-span-8 flex flex-col gap-4">
+        <!-- Player Frame -->
+        <div class="rounded-2xl overflow-hidden border border-borderline bg-panel shadow-2xl shadow-black/50">
+          <div class="player-aspect">
+            <iframe
+              id="bilibiliPlayer"
+              src=""
+              title="Bilibili Video Player"
+              allowfullscreen="true"
+              scrolling="no"
+              sandbox="allow-top-navigation allow-same-origin allow-forms allow-scripts allow-popups"
+            ></iframe>
+          </div>
+
+          <!-- Player Action Bar -->
+          <div class="p-3.5 sm:p-4 border-t border-borderline bg-panel/95 flex flex-col gap-3">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap mb-1">
+                  <span id="activePartBadge" class="px-2 py-0.5 rounded-md text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">P1</span>
+                  <span id="activePlatformBadge" class="px-2 py-0.5 rounded-md text-xs font-medium"></span>
+                  <span id="activeDateText" class="text-xs text-slate-400"></span>
+                  <span class="text-slate-600">·</span>
+                  <span id="activeDurationText" class="text-xs text-slate-400 flex items-center gap-1">
+                    <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                    <span></span>
+                  </span>
+                </div>
+                <h2 id="activeTitle" class="text-base sm:text-lg font-bold text-white leading-snug"></h2>
+              </div>
+
+              <!-- Quick Navigation -->
+              <div class="flex items-center gap-2 shrink-0">
+                <button id="prevEpBtn" type="button"
+                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-card hover:bg-slate-700/70 text-slate-200 border border-borderline disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                  上一集
+                </button>
+                <button id="nextEpBtn" type="button"
+                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-card hover:bg-slate-700/70 text-slate-200 border border-borderline disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                  下一集
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Controls Row -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-borderline/70">
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="toggleWatchedBtn" type="button"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all">
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                  <span id="toggleWatchedLabel">標記為已看</span>
+                </button>
+
+                <button id="toggleFavBtn" type="button"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all">
+                  <i data-lucide="star" class="w-4 h-4"></i>
+                  <span id="toggleFavLabel">收藏本集</span>
+                </button>
+
+                <button id="toggleDanmakuBtn" type="button"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-card hover:bg-slate-700/70 text-slate-300 border border-borderline transition-colors">
+                  <i data-lucide="message-square" class="w-4 h-4"></i>
+                  <span id="danmakuLabel">彈幕：關閉</span>
+                </button>
+
+                <button id="toggleTheaterBtn" type="button"
+                  class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-card hover:bg-slate-700/70 text-slate-300 border border-borderline transition-colors">
+                  <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                  <span id="theaterLabel">劇院模式</span>
+                </button>
+              </div>
+
+              <a id="externalBiliLink" href="https://www.bilibili.com/video/BV1cvAZzxEiY/?p=1" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 transition-colors">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                在 Bilibili 原頁開啟 (1080P)
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Personal Episode Notes -->
+        <div class="rounded-2xl border border-borderline bg-panel p-4">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <i data-lucide="notebook-pen" class="w-4 h-4 text-indigo-400"></i>
+              <h3 class="text-sm font-semibold text-white">本集私人筆記 / 時間軸標記</h3>
+            </div>
+            <span id="noteSavedStatus" class="text-[11px] text-slate-400">自動儲存在本機瀏覽器</span>
+          </div>
+          <textarea
+            id="episodeNoteInput"
+            rows="3"
+            placeholder="記錄喜歡的片段時間點（例如 15:20 唱歌片段）或觀看心得..."
+            class="w-full rounded-xl bg-obsidian/80 border border-borderline focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm text-slate-200 placeholder-slate-500 p-3 outline-none resize-y transition-colors"
+          ></textarea>
+        </div>
+      </section>
+
+      <!-- Right: Playlist & Filters -->
+      <aside id="playlistColumn" class="lg:col-span-4 rounded-2xl border border-borderline bg-panel flex flex-col overflow-hidden lg:max-h-[calc(100vh-110px)]">
+        <div class="p-4 border-b border-borderline space-y-3 shrink-0">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="list-video" class="w-4 h-4 text-indigo-400"></i>
+              直播選集清單
+            </h3>
+            <span id="filteredCountText" class="text-xs text-slate-400">顯示 23 / 23 集</span>
+          </div>
+
+          <!-- Search Box -->
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="搜尋日期 (如 230506)、關鍵字或集數..."
+              class="w-full pl-9 pr-8 py-2 rounded-xl bg-obsidian/90 border border-borderline focus:border-indigo-500 text-xs sm:text-sm text-slate-200 placeholder-slate-500 outline-none transition-colors"
+            />
+            <button id="clearSearchBtn" type="button" title="清除搜尋"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Platform Filter Pills -->
+          <div id="platformFilters" class="flex flex-wrap gap-1.5">
+            <button type="button" data-platform="all" class="platform-pill px-2.5 py-1 rounded-lg text-xs font-medium transition-colors">全部 (23)</button>
+            <button type="button" data-platform="youtube" class="platform-pill px-2.5 py-1 rounded-lg text-xs font-medium transition-colors">YouTube (1)</button>
+            <button type="button" data-platform="ins" class="platform-pill px-2.5 py-1 rounded-lg text-xs font-medium transition-colors">Ins (10)</button>
+            <button type="button" data-platform="space" class="platform-pill px-2.5 py-1 rounded-lg text-xs font-medium transition-colors">推特Space (12)</button>
+          </div>
+
+          <!-- Status Filter Pills -->
+          <div id="statusFilters" class="flex flex-wrap gap-1.5 pt-1 border-t border-borderline/60">
+            <button type="button" data-status="all" class="status-pill px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors">所有狀態</button>
+            <button type="button" data-status="unwatched" class="status-pill px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors">未看</button>
+            <button type="button" data-status="watched" class="status-pill px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors">已看</button>
+            <button type="button" data-status="favorites" class="status-pill px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors">已收藏</button>
+          </div>
+        </div>
+
+        <!-- Scrollable Episode Cards -->
+        <div id="episodeList" class="flex-1 overflow-y-auto p-2.5 space-y-1.5 min-h-[320px]">
+          <!-- Rendered by JS -->
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div id="toastInner" class="px-4 py-2.5 rounded-xl bg-card border border-indigo-500/40 text-xs sm:text-sm font-medium text-white shadow-xl flex items-center gap-2">
+      <i data-lucide="info" class="w-4 h-4 text-indigo-400"></i>
+      <span id="toastMessage"></span>
+    </div>
+  </div>
+
+  <script>
+    const BVID = 'BV1cvAZzxEiY';
+    const STORAGE_KEY = 'bh_2023_archive_v1';
+
+    const EPISODES = [
+      { page: 1,  date: '2023-02-06', platform: 'youtube', title: '230206 油管直播|退伍直播[特...', duration: '01:16:16', seconds: 4576 },
+      { page: 2,  date: '2023-02-09', platform: 'space',   title: '230209 推特Space语音直播', duration: '20:07', seconds: 1207 },
+      { page: 3,  date: '2023-02-15', platform: 'ins',     title: '230215 Ins直播', duration: '12:22', seconds: 742 },
+      { page: 4,  date: '2023-03-07', platform: 'ins',     title: '230307 Ins直播', duration: '36:53', seconds: 2213 },
+      { page: 5,  date: '2023-03-16', platform: 'ins',     title: '230316 Ins直播', duration: '45:26', seconds: 2726 },
+      { page: 6,  date: '2023-04-14', platform: 'ins',     title: '230414 Ins直播', duration: '53:47', seconds: 3227 },
+      { page: 7,  date: '2023-04-25', platform: 'space',   title: '230425 推特Space语音直播', duration: '26:52', seconds: 1612 },
+      { page: 8,  date: '2023-05-06', platform: 'space',   title: '230506 推特Space语音直播', duration: '40:37', seconds: 2437 },
+      { page: 9,  date: '2023-05-14', platform: 'space',   title: '230514 推特Space语音直播', duration: '11:41', seconds: 701 },
+      { page: 10, date: '2023-05-19', platform: 'space',   title: '230519 推特Space语音直播', duration: '43:56', seconds: 2636 },
+      { page: 11, date: '2023-07-08', platform: 'space',   title: '230708 推特Space语音直播Part1', duration: '01:12:52', seconds: 4372 },
+      { page: 12, date: '2023-07-08', platform: 'space',   title: '230708 推特Space语音直播Part2', duration: '19:43', seconds: 1183 },
+      { page: 13, date: '2023-07-16', platform: 'ins',     title: '230716 Ins直播', duration: '32:37', seconds: 1957 },
+      { page: 14, date: '2023-07-21', platform: 'ins',     title: '230721 Ins直播', duration: '19:19', seconds: 1159 },
+      { page: 15, date: '2023-07-31', platform: 'space',   title: '230731 推特Space语音直播', duration: '01:41:59', seconds: 6119 },
+      { page: 16, date: '2023-08-08', platform: 'ins',     title: '230808 Ins直播Part1+Part2', duration: '21:51', seconds: 1311 },
+      { page: 17, date: '2023-09-03', platform: 'space',   title: '230903 推特Space语音直播', duration: '37:57', seconds: 2277 },
+      { page: 18, date: '2023-09-23', platform: 'ins',     title: '230923 Ins直播', duration: '14:30', seconds: 870 },
+      { page: 19, date: '2023-10-21', platform: 'space',   title: '231021 推特Space语音直播', duration: '51:32', seconds: 3092 },
+      { page: 20, date: '2023-10-25', platform: 'space',   title: '231025 推特Space语音直播', duration: '31:53', seconds: 1913 },
+      { page: 21, date: '2023-11-14', platform: 'space',   title: '231114 推特Space语音直播', duration: '01:04:35', seconds: 3875 },
+      { page: 22, date: '2023-12-02', platform: 'ins',     title: '231202 Ins直播', duration: '01:43:19', seconds: 6199 },
+      { page: 23, date: '2023-12-24', platform: 'ins',     title: '231224 Ins直播🎄', duration: '58:14', seconds: 3494 }
+    ];
+
+    const PLATFORM_META = {
+      youtube: { label: 'YouTube', cls: 'bg-rose-500/15 text-rose-300 border border-rose-500/30' },
+      ins:     { label: 'Instagram', cls: 'bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/30' },
+      space:   { label: 'Twitter Space', cls: 'bg-sky-500/15 text-sky-300 border border-sky-500/30' }
+    };
+
+    const state = {
+      currentPage: 1,
+      danmaku: false,
+      theaterMode: false,
+      platformFilter: 'all',
+      statusFilter: 'all',
+      searchQuery: '',
+      watched: new Set(),
+      favorites: new Set(),
+      notes: {}
+    };
+
+    let toastTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.currentPage === 'number' && parsed.currentPage >= 1 && parsed.currentPage <= EPISODES.length) {
+          state.currentPage = parsed.currentPage;
+        }
+        if (typeof parsed.danmaku === 'boolean') state.danmaku = parsed.danmaku;
+        if (Array.isArray(parsed.watched)) state.watched = new Set(parsed.watched);
+        if (Array.isArray(parsed.favorites)) state.favorites = new Set(parsed.favorites);
+        if (parsed.notes && typeof parsed.notes === 'object') state.notes = parsed.notes;
+      } catch (e) {
+        // Fallback silently in restricted contexts
+      }
+    }
+
+    function saveState() {
+      try {
+        const payload = {
+          currentPage: state.currentPage,
+          danmaku: state.danmaku,
+          watched: Array.from(state.watched),
+          favorites: Array.from(state.favorites),
+          notes: state.notes
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+      toastMessage.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function getFilteredEpisodes() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return EPISODES.filter((ep) => {
+        if (state.platformFilter !== 'all' && ep.platform !== state.platformFilter) return false;
+        if (state.statusFilter === 'watched' && !state.watched.has(ep.page)) return false;
+        if (state.statusFilter === 'unwatched' && state.watched.has(ep.page)) return false;
+        if (state.statusFilter === 'favorites' && !state.favorites.has(ep.page)) return false;
+        if (q) {
+          const pTag = `p${ep.page}`;
+          const hay = `${pTag} ${ep.title} ${ep.date} ${PLATFORM_META[ep.platform].label}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function updatePlayerSource() {
+      const iframe = document.getElementById('bilibiliPlayer');
+      const d = state.danmaku ? 1 : 0;
+      const targetSrc = `https://player.bilibili.com/player.html?bvid=${BVID}&p=${state.currentPage}&high_quality=1&danmaku=${d}`;
+      if (iframe.getAttribute('src') !== targetSrc) {
+        iframe.setAttribute('src', targetSrc);
+      }
+    }
+
+    function renderActiveEpisode() {
+      const ep = EPISODES.find((item) => item.page === state.currentPage) || EPISODES[0];
+      const meta = PLATFORM_META[ep.platform];
+
+      document.getElementById('activePartBadge').textContent = `P${ep.page}`;
+      const platEl = document.getElementById('activePlatformBadge');
+      platEl.textContent = meta.label;
+      platEl.className = `px-2 py-0.5 rounded-md text-xs font-medium ${meta.cls}`;
+      document.getElementById('activeDateText').textContent = ep.date;
+      document.querySelector('#activeDurationText span').textContent = ep.duration;
+      document.getElementById('activeTitle').textContent = ep.title;
+
+      document.getElementById('externalBiliLink').href = `https://www.bilibili.com/video/${BVID}/?p=${ep.page}`;
+      document.getElementById('prevEpBtn').disabled = ep.page <= 1;
+      document.getElementById('nextEpBtn').disabled = ep.page >= EPISODES.length;
+
+      // Watched button
+      const isWatched = state.watched.has(ep.page);
+      const watchedBtn = document.getElementById('toggleWatchedBtn');
+      const watchedLabel = document.getElementById('toggleWatchedLabel');
+      if (isWatched) {
+        watchedBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border bg-emerald-500/20 text-emerald-300 border-emerald-500/40 transition-all';
+        watchedLabel.textContent = '已觀看';
+      } else {
+        watchedBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border bg-card hover:bg-slate-700/70 text-slate-300 border-borderline transition-all';
+        watchedLabel.textContent = '標記為已看';
+      }
+
+      // Favorite button
+      const isFav = state.favorites.has(ep.page);
+      const favBtn = document.getElementById('toggleFavBtn');
+      const favLabel = document.getElementById('toggleFavLabel');
+      if (isFav) {
+        favBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border bg-amber-500/20 text-amber-300 border-amber-500/40 transition-all';
+        favLabel.textContent = '已收藏';
+      } else {
+        favBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border bg-card hover:bg-slate-700/70 text-slate-300 border-borderline transition-all';
+        favLabel.textContent = '收藏本集';
+      }
+
+      // Danmaku button
+      document.getElementById('danmakuLabel').textContent = state.danmaku ? '彈幕：開啟' : '彈幕：關閉';
+
+      // Notes
+      const noteInput = document.getElementById('episodeNoteInput');
+      noteInput.value = state.notes[ep.page] || '';
+
+      updatePlayerSource();
+    }
+
+    function renderProgress() {
+      const watchedCount = state.watched.size;
+      const pct = Math.round((watchedCount / EPISODES.length) * 100);
+      document.getElementById('progressText').textContent = `${watchedCount} / ${EPISODES.length}`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('progressPercent').textContent = `${pct}%`;
+    }
+
+    function renderFilterPills() {
+      document.querySelectorAll('.platform-pill').forEach((btn) => {
+        const active = btn.dataset.platform === state.platformFilter;
+        btn.className = active
+          ? 'platform-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-500 text-white shadow-sm transition-colors'
+          : 'platform-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-slate-700/70 text-slate-300 border border-borderline transition-colors';
+      });
+      document.querySelectorAll('.status-pill').forEach((btn) => {
+        const active = btn.dataset.status === state.statusFilter;
+        btn.className = active
+          ? 'status-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-500/25 text-sky-200 border border-sky-400/50 transition-colors'
+          : 'status-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-obsidian/70 hover:bg-card text-slate-400 border border-borderline transition-colors';
+      });
+    }
+
+    function renderPlaylist() {
+      const list = getFilteredEpisodes();
+      const container = document.getElementById('episodeList');
+      document.getElementById('filteredCountText').textContent = `顯示 ${list.length} / ${EPISODES.length} 集`;
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="py-12 px-4 text-center text-slate-400 text-xs sm:text-sm">
+            找不到符合條件的直播集數，請試著調整篩選或搜尋關鍵字。
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map((ep) => {
+        const isActive = ep.page === state.currentPage;
+        const isWatched = state.watched.has(ep.page);
+        const isFav = state.favorites.has(ep.page);
+        const hasNote = Boolean((state.notes[ep.page] || '').trim());
+        const meta = PLATFORM_META[ep.platform];
+
+        return `
+          <button type="button" data-page="${ep.page}"
+            class="ep-card w-full text-left p-2.5 rounded-xl border transition-all flex items-start gap-2.5 ${
+              isActive
+                ? 'bg-indigo-500/15 border-indigo-400/60 shadow-md shadow-indigo-500/10'
+                : 'bg-obsidian/50 hover:bg-card/80 border-transparent hover:border-borderline'
+            }">
+            <div class="shrink-0 w-9 h-9 rounded-lg flex items-center justify-center text-xs font-bold ${
+              isActive
+                ? 'bg-indigo-500 text-white'
+                : isWatched
+                  ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                  : 'bg-card text-slate-300 border border-borderline'
+            }">
+              P${ep.page}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-medium ${meta.cls}">${meta.label}</span>
+                <span class="text-[11px] font-mono text-slate-400">${ep.duration}</span>
+              </div>
+              <p class="text-xs sm:text-sm font-medium leading-snug line-clamp-2 ${isActive ? 'text-white' : 'text-slate-200'}">
+                ${ep.title}
+              </p>
+              <div class="flex items-center gap-2 mt-1.5 text-[11px] text-slate-400">
+                <span>${ep.date}</span>
+                ${isWatched ? '<span class="text-emerald-400 font-medium">· 已看</span>' : ''}
+                ${isFav ? '<span class="text-amber-400 font-medium">· ★ 收藏</span>' : ''}
+                ${hasNote ? '<span class="text-indigo-300 font-medium">· 有筆記</span>' : ''}
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderActiveEpisode();
+      renderProgress();
+      renderFilterPills();
+      renderPlaylist();
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function selectEpisode(page) {
+      if (page < 1 || page > EPISODES.length) return;
+      state.currentPage = page;
+      saveState();
+      renderAll();
+    }
+
+    function bindEvents() {
+      document.getElementById('episodeList').addEventListener('click', (e) => {
+        const card = e.target.closest('.ep-card');
+        if (!card) return;
+        const page = Number(card.dataset.page);
+        selectEpisode(page);
+      });
+
+      document.getElementById('prevEpBtn').addEventListener('click', () => {
+        selectEpisode(state.currentPage - 1);
+      });
+
+      document.getElementById('nextEpBtn').addEventListener('click', () => {
+        selectEpisode(state.currentPage + 1);
+      });
+
+      document.getElementById('toggleWatchedBtn').addEventListener('click', () => {
+        if (state.watched.has(state.currentPage)) {
+          state.watched.delete(state.currentPage);
+          showToast(`已將 P${state.currentPage} 取消已看標記`);
+        } else {
+          state.watched.add(state.currentPage);
+          showToast(`已將 P${state.currentPage} 標記為已看`);
+        }
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('toggleFavBtn').addEventListener('click', () => {
+        if (state.favorites.has(state.currentPage)) {
+          state.favorites.delete(state.currentPage);
+          showToast(`已將 P${state.currentPage} 移出收藏`);
+        } else {
+          state.favorites.add(state.currentPage);
+          showToast(`已收藏 P${state.currentPage}`);
+        }
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('toggleDanmakuBtn').addEventListener('click', () => {
+        state.danmaku = !state.danmaku;
+        saveState();
+        renderActiveEpisode();
+        showToast(state.danmaku ? '已開啟 Bilibili 彈幕' : '已關閉 Bilibili 彈幕');
+      });
+
+      document.getElementById('toggleTheaterBtn').addEventListener('click', () => {
+        state.theaterMode = !state.theaterMode;
+        const playerCol = document.getElementById('playerColumn');
+        const playlistCol = document.getElementById('playlistColumn');
+        const label = document.getElementById('theaterLabel');
+        if (state.theaterMode) {
+          playerCol.className = 'lg:col-span-12 flex flex-col gap-4';
+          playlistCol.className = 'lg:col-span-12 rounded-2xl border border-borderline bg-panel flex flex-col overflow-hidden max-h-[520px]';
+          label.textContent = '標準模式';
+        } else {
+          playerCol.className = 'lg:col-span-8 flex flex-col gap-4';
+          playlistCol.className = 'lg:col-span-4 rounded-2xl border border-borderline bg-panel flex flex-col overflow-hidden lg:max-h-[calc(100vh-110px)]';
+          label.textContent = '劇院模式';
+        }
+      });
+
+      document.getElementById('episodeNoteInput').addEventListener('input', (e) => {
+        const val = e.target.value;
+        if (val.trim()) {
+          state.notes[state.currentPage] = val;
+        } else {
+          delete state.notes[state.currentPage];
+        }
+        saveState();
+        document.getElementById('noteSavedStatus').textContent = '已自動儲存';
+        renderPlaylist();
+      });
+
+      const searchInput = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        clearBtn.classList.toggle('hidden', !state.searchQuery);
+        renderPlaylist();
+      });
+
+      clearBtn.addEventListener('click', () => {
+        state.searchQuery = '';
+        searchInput.value = '';
+        clearBtn.classList.add('hidden');
+        renderPlaylist();
+      });
+
+      document.getElementById('platformFilters').addEventListener('click', (e) => {
+        const btn = e.target.closest('.platform-pill');
+        if (!btn) return;
+        state.platformFilter = btn.dataset.platform;
+        renderFilterPills();
+        renderPlaylist();
+      });
+
+      document.getElementById('statusFilters').addEventListener('click', (e) => {
+        const btn = e.target.closest('.status-pill');
+        if (!btn) return;
+        state.statusFilter = btn.dataset.status;
+        renderFilterPills();
+        renderPlaylist();
+      });
+
+      document.getElementById('exportBtn').addEventListener('click', () => {
+        const data = {
+          bvid: BVID,
+          exportedAt: new Date().toISOString(),
+          currentPage: state.currentPage,
+          watched: Array.from(state.watched),
+          favorites: Array.from(state.favorites),
+          notes: state.notes
+        };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'baekhyun_2023_lives_backup.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('已匯出觀看紀錄與筆記');
+      });
+
+      document.getElementById('importInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (Array.isArray(parsed.watched)) state.watched = new Set(parsed.watched);
+            if (Array.isArray(parsed.favorites)) state.favorites = new Set(parsed.favorites);
+            if (parsed.notes && typeof parsed.notes === 'object') state.notes = parsed.notes;
+            if (typeof parsed.currentPage === 'number' && parsed.currentPage >= 1 && parsed.currentPage <= EPISODES.length) {
+              state.currentPage = parsed.currentPage;
+            }
+            saveState();
+            renderAll();
+            showToast('已成功匯入備份紀錄');
+          } catch (err) {
+            showToast('匯入失敗：JSON 格式不正確');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+    }
+
+    loadState();
+    bindEvents();
+    renderAll();
+  </script>
+</body>
+</html>
