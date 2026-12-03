@@ -18,41 +18,76 @@
             sans: ['Inter', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
           },
           colors: {
-            obsidian: '#0B0D14',
-            panel: '#131722',
-            card: '#1A2030',
-            borderline: '#262E42',
+            ink: '#0C0D10',
+            surface: '#14161B',
+            elevated: '#1C1F27',
+            gold: {
+              DEFAULT: '#E2B86B',
+              soft: '#F3D69B',
+            },
           }
         }
       }
     };
   </script>
   <style>
-    body {
-      background-color: #0B0D14;
-      color: #F1F5F9;
-      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+    :root {
+      --bg-ink: #0C0D10;
+      --bg-surface: #14161B;
+      --bg-elevated: #1C1F27;
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #F4F4F5;
+      --text-muted: #A1A1AA;
+      --accent-gold: #E2B86B;
+      --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
     }
-    /* Custom subtle scrollbar */
+
+    body {
+      background-color: var(--bg-ink);
+      color: var(--text-primary);
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ui-transition {
+      transition-property: background-color, border-color, color, opacity, transform;
+      transition-duration: 180ms;
+      transition-timing-function: var(--ease-out-expo);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ui-transition,
+      .progress-fill {
+        transition: none !important;
+      }
+    }
+
+    /* Subtle scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #0B0D14;
+      background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: #2A334B;
+      background: rgba(255, 255, 255, 0.14);
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #475569;
+      background: rgba(255, 255, 255, 0.26);
     }
+
     .player-aspect {
       position: relative;
       width: 100%;
       padding-top: 56.25%;
-      background: #05070B;
+      background: #060709;
     }
     .player-aspect iframe {
       position: absolute;
@@ -61,54 +96,55 @@
       height: 100%;
       border: 0;
     }
+
+    .hairline {
+      border-color: var(--border-hairline);
+    }
+
+    .hairline-strong {
+      border-color: var(--border-strong);
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+<body class="min-h-screen flex flex-col antialiased selection:bg-gold/25 selection:text-gold-soft">
 
-  <!-- Top Navigation & Progress Header -->
-  <header class="sticky top-0 z-30 border-b border-borderline bg-obsidian/90 backdrop-blur-md">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+  <!-- Single-line Masthead -->
+  <header class="sticky top-0 z-30 border-b hairline bg-ink/90 backdrop-blur-md">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-400 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
-          <i data-lucide="tv" class="w-5 h-5 text-white"></i>
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white truncate">
-              边伯贤 2023 全平台直播合集
-            </h1>
-            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
-              中字 · 23 集
-            </span>
-          </div>
-          <p class="text-xs text-slate-400 truncate">
-            UP主：草原万乡 · BV1cvAZzxEiY · 總片長 16:38:18
-          </p>
+        <span class="w-2.5 h-2.5 rounded-full bg-gold shrink-0" aria-hidden="true"></span>
+        <div class="min-w-0 flex items-baseline gap-3">
+          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-white truncate">
+            边伯贤 2023 全平台直播合集
+          </h1>
+          <span class="hidden md:inline text-[13px] text-zinc-400 tabular-nums shrink-0">
+            草原万乡 · BV1cvAZzxEiY · 23 集 · 16:38:18
+          </span>
         </div>
       </div>
 
       <!-- Progress & Backup Controls -->
-      <div class="flex items-center gap-3 sm:gap-4 flex-wrap">
-        <div class="flex items-center gap-2.5 bg-panel border border-borderline rounded-xl px-3 py-1.5">
-          <div class="text-xs">
-            <span class="text-slate-400">觀看進度</span>
-            <span id="progressText" class="ml-1.5 font-semibold text-indigo-300">0 / 23</span>
+      <div class="flex items-center gap-3 sm:gap-5 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="hidden sm:inline text-[13px] text-zinc-400">觀看進度</span>
+          <span id="progressText" class="text-[13px] font-semibold text-gold tabular-nums">0 / 23</span>
+          <div class="hidden sm:block w-24 h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="progress-fill h-full bg-gold transition-[width] duration-300 ease-out" style="width: 0%"></div>
           </div>
-          <div class="w-20 sm:w-28 h-2 bg-slate-800 rounded-full overflow-hidden">
-            <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-sky-400 transition-all duration-300" style="width: 0%"></div>
-          </div>
-          <span id="progressPercent" class="text-xs font-medium text-slate-300 w-9 text-right">0%</span>
+          <span id="progressPercent" class="hidden sm:inline text-[13px] text-zinc-300 tabular-nums w-9 text-right">0%</span>
         </div>
+
+        <div class="h-4 w-px bg-white/10 hidden sm:block" aria-hidden="true"></div>
 
         <div class="flex items-center gap-1.5">
           <button id="exportBtn" type="button" title="匯出觀看紀錄與筆記 (JSON)"
-            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-panel hover:bg-card text-slate-300 border border-borderline transition-colors">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">匯出紀錄</span>
+            class="ui-transition inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium text-zinc-300 hover:text-white hover:bg-white/[0.06]">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">匯出</span>
           </button>
           <label for="importInput" title="匯入備份紀錄 (JSON)"
-            class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-panel hover:bg-card text-slate-300 border border-borderline transition-colors">
-            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            class="ui-transition cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium text-zinc-300 hover:text-white hover:bg-white/[0.06]">
+            <i data-lucide="upload" class="w-4 h-4"></i>
             <span class="hidden sm:inline">匯入</span>
           </label>
           <input id="importInput" type="file" accept="application/json,.json" class="hidden" />
@@ -119,12 +155,12 @@
 
   <!-- Main Workspace -->
   <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5">
-    <div id="layoutGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <div id="layoutGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- Left: Video Player & Episode Controls -->
-      <section id="playerColumn" class="lg:col-span-8 flex flex-col gap-4">
-        <!-- Player Frame -->
-        <div class="rounded-2xl overflow-hidden border border-borderline bg-panel shadow-2xl shadow-black/50">
+      <!-- Left: Screening Stage & Notes -->
+      <section id="playerColumn" class="lg:col-span-8 flex flex-col gap-5">
+        <!-- Player Stage -->
+        <div class="rounded-xl overflow-hidden border hairline bg-surface">
           <div class="player-aspect">
             <iframe
               id="bilibiliPlayer"
@@ -136,68 +172,74 @@
             ></iframe>
           </div>
 
-          <!-- Player Action Bar -->
-          <div class="p-3.5 sm:p-4 border-t border-borderline bg-panel/95 flex flex-col gap-3">
-            <div class="flex flex-wrap items-start justify-between gap-3">
+          <!-- Episode Header & Controls -->
+          <div class="p-4 sm:p-5 border-t hairline flex flex-col gap-4">
+            <div class="flex flex-wrap items-start justify-between gap-4">
               <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2 flex-wrap mb-1">
-                  <span id="activePartBadge" class="px-2 py-0.5 rounded-md text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">P1</span>
-                  <span id="activePlatformBadge" class="px-2 py-0.5 rounded-md text-xs font-medium"></span>
-                  <span id="activeDateText" class="text-xs text-slate-400"></span>
-                  <span class="text-slate-600">·</span>
-                  <span id="activeDurationText" class="text-xs text-slate-400 flex items-center gap-1">
-                    <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                <h2 id="activeTitle" class="text-base sm:text-lg font-semibold text-white leading-snug tracking-tight"></h2>
+                <div class="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-zinc-400 tabular-nums">
+                  <span id="activePartText" class="font-semibold text-gold">P1</span>
+                  <span class="text-zinc-600">·</span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <span id="activePlatformDot" class="w-1.5 h-1.5 rounded-full"></span>
+                    <span id="activePlatformText"></span>
+                  </span>
+                  <span class="text-zinc-600">·</span>
+                  <span id="activeDateText"></span>
+                  <span class="text-zinc-600">·</span>
+                  <span id="activeDurationText" class="inline-flex items-center gap-1">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 text-zinc-500"></i>
                     <span></span>
                   </span>
                 </div>
-                <h2 id="activeTitle" class="text-base sm:text-lg font-bold text-white leading-snug"></h2>
               </div>
 
-              <!-- Quick Navigation -->
-              <div class="flex items-center gap-2 shrink-0">
+              <!-- Prev / Next -->
+              <div class="inline-flex items-center rounded-lg border hairline bg-ink/60 p-0.5 shrink-0">
                 <button id="prevEpBtn" type="button"
-                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-card hover:bg-slate-700/70 text-slate-200 border border-borderline disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                  class="ui-transition inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-[13px] font-medium text-zinc-200 hover:bg-white/[0.06] disabled:opacity-35 disabled:pointer-events-none">
                   <i data-lucide="chevron-left" class="w-4 h-4"></i>
                   上一集
                 </button>
+                <span class="w-px h-4 bg-white/10" aria-hidden="true"></span>
                 <button id="nextEpBtn" type="button"
-                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-card hover:bg-slate-700/70 text-slate-200 border border-borderline disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                  class="ui-transition inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-[13px] font-medium text-zinc-200 hover:bg-white/[0.06] disabled:opacity-35 disabled:pointer-events-none">
                   下一集
                   <i data-lucide="chevron-right" class="w-4 h-4"></i>
                 </button>
               </div>
             </div>
 
-            <!-- Controls Row -->
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-borderline/70">
+            <!-- Action Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t hairline">
               <div class="flex flex-wrap items-center gap-2">
                 <button id="toggleWatchedBtn" type="button"
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all">
+                  class="ui-transition inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium border">
                   <i data-lucide="check-circle-2" class="w-4 h-4"></i>
                   <span id="toggleWatchedLabel">標記為已看</span>
                 </button>
 
                 <button id="toggleFavBtn" type="button"
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all">
+                  class="ui-transition inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium border">
                   <i data-lucide="star" class="w-4 h-4"></i>
                   <span id="toggleFavLabel">收藏本集</span>
                 </button>
 
                 <button id="toggleDanmakuBtn" type="button"
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-card hover:bg-slate-700/70 text-slate-300 border border-borderline transition-colors">
+                  class="ui-transition inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium text-zinc-300 hover:text-white hover:bg-white/[0.06] border hairline">
                   <i data-lucide="message-square" class="w-4 h-4"></i>
                   <span id="danmakuLabel">彈幕：關閉</span>
                 </button>
 
                 <button id="toggleTheaterBtn" type="button"
-                  class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-card hover:bg-slate-700/70 text-slate-300 border border-borderline transition-colors">
+                  class="ui-transition hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium text-zinc-300 hover:text-white hover:bg-white/[0.06] border hairline">
                   <i data-lucide="maximize-2" class="w-4 h-4"></i>
                   <span id="theaterLabel">劇院模式</span>
                 </button>
               </div>
 
               <a id="externalBiliLink" href="https://www.bilibili.com/video/BV1cvAZzxEiY/?p=1" target="_blank" rel="noopener noreferrer"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 transition-colors">
+                class="ui-transition inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[13px] font-semibold bg-gold text-ink hover:bg-gold-soft">
                 <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                 在 Bilibili 原頁開啟 (1080P)
               </a>
@@ -206,68 +248,67 @@
         </div>
 
         <!-- Personal Episode Notes -->
-        <div class="rounded-2xl border border-borderline bg-panel p-4">
-          <div class="flex items-center justify-between gap-2 mb-2.5">
-            <div class="flex items-center gap-2">
-              <i data-lucide="notebook-pen" class="w-4 h-4 text-indigo-400"></i>
-              <h3 class="text-sm font-semibold text-white">本集私人筆記 / 時間軸標記</h3>
-            </div>
-            <span id="noteSavedStatus" class="text-[11px] text-slate-400">自動儲存在本機瀏覽器</span>
+        <div class="rounded-xl border hairline bg-surface p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i data-lucide="notebook-pen" class="w-4 h-4 text-gold"></i>
+              本集私人筆記
+            </h3>
+            <span id="noteSavedStatus" class="text-[13px] text-zinc-400">本機自動儲存</span>
           </div>
           <textarea
             id="episodeNoteInput"
             rows="3"
             placeholder="記錄喜歡的片段時間點（例如 15:20 唱歌片段）或觀看心得..."
-            class="w-full rounded-xl bg-obsidian/80 border border-borderline focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 text-sm text-slate-200 placeholder-slate-500 p-3 outline-none resize-y transition-colors"
+            class="ui-transition w-full rounded-lg bg-ink border hairline focus:border-gold/70 text-sm text-zinc-100 placeholder-zinc-500 p-3 outline-none resize-y"
           ></textarea>
         </div>
       </section>
 
-      <!-- Right: Playlist & Filters -->
-      <aside id="playlistColumn" class="lg:col-span-4 rounded-2xl border border-borderline bg-panel flex flex-col overflow-hidden lg:max-h-[calc(100vh-110px)]">
-        <div class="p-4 border-b border-borderline space-y-3 shrink-0">
+      <!-- Right: Playlist & Segmented Filters -->
+      <aside id="playlistColumn" class="lg:col-span-4 rounded-xl border hairline bg-surface flex flex-col overflow-hidden lg:max-h-[calc(100vh-104px)]">
+        <div class="p-4 border-b hairline space-y-3 shrink-0">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-white flex items-center gap-2">
-              <i data-lucide="list-video" class="w-4 h-4 text-indigo-400"></i>
-              直播選集清單
-            </h3>
-            <span id="filteredCountText" class="text-xs text-slate-400">顯示 23 / 23 集</span>
+            <h3 class="text-base font-semibold text-white">直播選集清單</h3>
+            <span id="filteredCountText" class="text-[13px] text-zinc-400 tabular-nums">23 / 23 集</span>
           </div>
 
           <!-- Search Box -->
           <div class="relative">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
             <input
               id="searchInput"
               type="text"
               placeholder="搜尋日期 (如 230506)、關鍵字或集數..."
-              class="w-full pl-9 pr-8 py-2 rounded-xl bg-obsidian/90 border border-borderline focus:border-indigo-500 text-xs sm:text-sm text-slate-200 placeholder-slate-500 outline-none transition-colors"
+              class="ui-transition w-full pl-9 pr-8 py-2 rounded-lg bg-ink border hairline focus:border-gold/70 text-sm text-zinc-100 placeholder-zinc-500 outline-none"
             />
             <button id="clearSearchBtn" type="button" title="清除搜尋"
-              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white">
               <i data-lucide="x" class="w-4 h-4"></i>
             </button>
           </div>
 
-          <!-- Platform Filter Pills -->
-          <div id="platformFilters" class="flex flex-wrap gap-1.5">
-            <button type="button" data-platform="all" class="platform-pill px-2.5 py-1 rounded-lg text-xs font-medium transition-colors">全部 (23)</button>
-            <button type="button" data-platform="youtube" class="platform-pill px-2.5 py-1 rounded-lg text-xs font-medium transition-colors">YouTube (1)</button>
-            <button type="button" data-platform="ins" class="platform-pill px-2.5 py-1 rounded-lg text-xs font-medium transition-colors">Ins (10)</button>
-            <button type="button" data-platform="space" class="platform-pill px-2.5 py-1 rounded-lg text-xs font-medium transition-colors">推特Space (12)</button>
+          <!-- Connected Segmented Platform Tabs -->
+          <div id="platformFilters" role="tablist" aria-label="直播平台篩選"
+            class="grid grid-cols-4 rounded-lg bg-ink p-1 border hairline">
+            <button type="button" role="tab" data-platform="all" class="platform-tab ui-transition py-1.5 rounded-md text-[13px] font-medium text-center">全部</button>
+            <button type="button" role="tab" data-platform="youtube" class="platform-tab ui-transition py-1.5 rounded-md text-[13px] font-medium text-center">YT</button>
+            <button type="button" role="tab" data-platform="ins" class="platform-tab ui-transition py-1.5 rounded-md text-[13px] font-medium text-center">Ins</button>
+            <button type="button" role="tab" data-platform="space" class="platform-tab ui-transition py-1.5 rounded-md text-[13px] font-medium text-center">Space</button>
           </div>
 
-          <!-- Status Filter Pills -->
-          <div id="statusFilters" class="flex flex-wrap gap-1.5 pt-1 border-t border-borderline/60">
-            <button type="button" data-status="all" class="status-pill px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors">所有狀態</button>
-            <button type="button" data-status="unwatched" class="status-pill px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors">未看</button>
-            <button type="button" data-status="watched" class="status-pill px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors">已看</button>
-            <button type="button" data-status="favorites" class="status-pill px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors">已收藏</button>
+          <!-- Connected Segmented Status Tabs -->
+          <div id="statusFilters" role="tablist" aria-label="觀看狀態篩選"
+            class="grid grid-cols-4 rounded-lg bg-ink p-1 border hairline">
+            <button type="button" role="tab" data-status="all" class="status-tab ui-transition py-1 rounded-md text-[13px] font-medium text-center">全部</button>
+            <button type="button" role="tab" data-status="unwatched" class="status-tab ui-transition py-1 rounded-md text-[13px] font-medium text-center">未看</button>
+            <button type="button" role="tab" data-status="watched" class="status-tab ui-transition py-1 rounded-md text-[13px] font-medium text-center">已看</button>
+            <button type="button" role="tab" data-status="favorites" class="status-tab ui-transition py-1 rounded-md text-[13px] font-medium text-center">收藏</button>
           </div>
         </div>
 
-        <!-- Scrollable Episode Cards -->
-        <div id="episodeList" class="flex-1 overflow-y-auto p-2.5 space-y-1.5 min-h-[320px]">
+        <!-- Scrollable Episode List (Clean Hairline Rows) -->
+        <div id="episodeList" class="flex-1 overflow-y-auto divide-y divide-white/[0.06] min-h-[320px]">
           <!-- Rendered by JS -->
         </div>
       </aside>
@@ -276,9 +317,9 @@
   </main>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
-    <div id="toastInner" class="px-4 py-2.5 rounded-xl bg-card border border-indigo-500/40 text-xs sm:text-sm font-medium text-white shadow-xl flex items-center gap-2">
-      <i data-lucide="info" class="w-4 h-4 text-indigo-400"></i>
+  <div id="toast" class="ui-transition fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2">
+    <div id="toastInner" class="px-4 py-2.5 rounded-lg bg-elevated border hairline-strong text-[13px] font-medium text-white shadow-2xl flex items-center gap-2">
+      <i data-lucide="info" class="w-4 h-4 text-gold"></i>
       <span id="toastMessage"></span>
     </div>
   </div>
@@ -314,9 +355,9 @@
     ];
 
     const PLATFORM_META = {
-      youtube: { label: 'YouTube', cls: 'bg-rose-500/15 text-rose-300 border border-rose-500/30' },
-      ins:     { label: 'Instagram', cls: 'bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/30' },
-      space:   { label: 'Twitter Space', cls: 'bg-sky-500/15 text-sky-300 border border-sky-500/30' }
+      youtube: { label: 'YouTube', dot: 'bg-rose-400', text: 'text-rose-300' },
+      ins:     { label: 'Instagram', dot: 'bg-fuchsia-400', text: 'text-fuchsia-300' },
+      space:   { label: 'Twitter Space', dot: 'bg-sky-400', text: 'text-sky-300' }
     };
 
     const state = {
@@ -407,13 +448,12 @@
       const ep = EPISODES.find((item) => item.page === state.currentPage) || EPISODES[0];
       const meta = PLATFORM_META[ep.platform];
 
-      document.getElementById('activePartBadge').textContent = `P${ep.page}`;
-      const platEl = document.getElementById('activePlatformBadge');
-      platEl.textContent = meta.label;
-      platEl.className = `px-2 py-0.5 rounded-md text-xs font-medium ${meta.cls}`;
+      document.getElementById('activeTitle').textContent = ep.title;
+      document.getElementById('activePartText').textContent = `P${ep.page}`;
+      document.getElementById('activePlatformDot').className = `w-1.5 h-1.5 rounded-full ${meta.dot}`;
+      document.getElementById('activePlatformText').textContent = meta.label;
       document.getElementById('activeDateText').textContent = ep.date;
       document.querySelector('#activeDurationText span').textContent = ep.duration;
-      document.getElementById('activeTitle').textContent = ep.title;
 
       document.getElementById('externalBiliLink').href = `https://www.bilibili.com/video/${BVID}/?p=${ep.page}`;
       document.getElementById('prevEpBtn').disabled = ep.page <= 1;
@@ -424,10 +464,10 @@
       const watchedBtn = document.getElementById('toggleWatchedBtn');
       const watchedLabel = document.getElementById('toggleWatchedLabel');
       if (isWatched) {
-        watchedBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border bg-emerald-500/20 text-emerald-300 border-emerald-500/40 transition-all';
+        watchedBtn.className = 'ui-transition inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium border bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
         watchedLabel.textContent = '已觀看';
       } else {
-        watchedBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border bg-card hover:bg-slate-700/70 text-slate-300 border-borderline transition-all';
+        watchedBtn.className = 'ui-transition inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium border hairline text-zinc-300 hover:text-white hover:bg-white/[0.06]';
         watchedLabel.textContent = '標記為已看';
       }
 
@@ -436,10 +476,10 @@
       const favBtn = document.getElementById('toggleFavBtn');
       const favLabel = document.getElementById('toggleFavLabel');
       if (isFav) {
-        favBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border bg-amber-500/20 text-amber-300 border-amber-500/40 transition-all';
+        favBtn.className = 'ui-transition inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium border bg-gold/15 text-gold-soft border-gold/40';
         favLabel.textContent = '已收藏';
       } else {
-        favBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border bg-card hover:bg-slate-700/70 text-slate-300 border-borderline transition-all';
+        favBtn.className = 'ui-transition inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium border hairline text-zinc-300 hover:text-white hover:bg-white/[0.06]';
         favLabel.textContent = '收藏本集';
       }
 
@@ -462,29 +502,31 @@
     }
 
     function renderFilterPills() {
-      document.querySelectorAll('.platform-pill').forEach((btn) => {
+      document.querySelectorAll('.platform-tab').forEach((btn) => {
         const active = btn.dataset.platform === state.platformFilter;
+        btn.setAttribute('aria-selected', String(active));
         btn.className = active
-          ? 'platform-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-500 text-white shadow-sm transition-colors'
-          : 'platform-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-card hover:bg-slate-700/70 text-slate-300 border border-borderline transition-colors';
+          ? 'platform-tab ui-transition py-1.5 rounded-md text-[13px] font-semibold text-center bg-elevated text-gold-soft'
+          : 'platform-tab ui-transition py-1.5 rounded-md text-[13px] font-medium text-center text-zinc-400 hover:text-zinc-200';
       });
-      document.querySelectorAll('.status-pill').forEach((btn) => {
+      document.querySelectorAll('.status-tab').forEach((btn) => {
         const active = btn.dataset.status === state.statusFilter;
+        btn.setAttribute('aria-selected', String(active));
         btn.className = active
-          ? 'status-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-500/25 text-sky-200 border border-sky-400/50 transition-colors'
-          : 'status-pill px-2.5 py-1 rounded-lg text-[11px] font-medium bg-obsidian/70 hover:bg-card text-slate-400 border border-borderline transition-colors';
+          ? 'status-tab ui-transition py-1 rounded-md text-[13px] font-semibold text-center bg-elevated text-white'
+          : 'status-tab ui-transition py-1 rounded-md text-[13px] font-medium text-center text-zinc-400 hover:text-zinc-200';
       });
     }
 
     function renderPlaylist() {
       const list = getFilteredEpisodes();
       const container = document.getElementById('episodeList');
-      document.getElementById('filteredCountText').textContent = `顯示 ${list.length} / ${EPISODES.length} 集`;
+      document.getElementById('filteredCountText').textContent = `${list.length} / ${EPISODES.length} 集`;
 
       if (list.length === 0) {
         container.innerHTML = `
-          <div class="py-12 px-4 text-center text-slate-400 text-xs sm:text-sm">
-            找不到符合條件的直播集數，請試著調整篩選或搜尋關鍵字。
+          <div class="py-12 px-4 text-center text-zinc-400 text-sm">
+            找不到符合條件的直播集數，請調整篩選或搜尋關鍵字。
           </div>
         `;
         return;
@@ -499,33 +541,37 @@
 
         return `
           <button type="button" data-page="${ep.page}"
-            class="ep-card w-full text-left p-2.5 rounded-xl border transition-all flex items-start gap-2.5 ${
+            class="ep-card ui-transition w-full text-left px-4 py-3 flex items-start gap-3 border-l-2 ${
               isActive
-                ? 'bg-indigo-500/15 border-indigo-400/60 shadow-md shadow-indigo-500/10'
-                : 'bg-obsidian/50 hover:bg-card/80 border-transparent hover:border-borderline'
+                ? 'bg-elevated/90 border-l-gold'
+                : 'border-l-transparent hover:bg-white/[0.03]'
             }">
-            <div class="shrink-0 w-9 h-9 rounded-lg flex items-center justify-center text-xs font-bold ${
+            <span class="shrink-0 w-7 pt-0.5 text-[13px] font-semibold tabular-nums ${
               isActive
-                ? 'bg-indigo-500 text-white'
+                ? 'text-gold'
                 : isWatched
-                  ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                  : 'bg-card text-slate-300 border border-borderline'
+                  ? 'text-emerald-400'
+                  : 'text-zinc-500'
             }">
               P${ep.page}
-            </div>
+            </span>
             <div class="min-w-0 flex-1">
-              <div class="flex items-center justify-between gap-2 mb-1">
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-medium ${meta.cls}">${meta.label}</span>
-                <span class="text-[11px] font-mono text-slate-400">${ep.duration}</span>
+              <div class="flex items-baseline justify-between gap-2">
+                <p class="text-sm font-medium leading-snug line-clamp-2 ${isActive ? 'text-white' : 'text-zinc-200'}">
+                  ${ep.title}
+                </p>
+                <span class="shrink-0 text-[13px] text-zinc-400 tabular-nums">${ep.duration}</span>
               </div>
-              <p class="text-xs sm:text-sm font-medium leading-snug line-clamp-2 ${isActive ? 'text-white' : 'text-slate-200'}">
-                ${ep.title}
-              </p>
-              <div class="flex items-center gap-2 mt-1.5 text-[11px] text-slate-400">
+              <div class="flex items-center flex-wrap gap-x-2 gap-y-0.5 mt-1 text-[13px] text-zinc-400 tabular-nums">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full ${meta.dot}"></span>
+                  <span>${meta.label}</span>
+                </span>
+                <span class="text-zinc-600">·</span>
                 <span>${ep.date}</span>
-                ${isWatched ? '<span class="text-emerald-400 font-medium">· 已看</span>' : ''}
-                ${isFav ? '<span class="text-amber-400 font-medium">· ★ 收藏</span>' : ''}
-                ${hasNote ? '<span class="text-indigo-300 font-medium">· 有筆記</span>' : ''}
+                ${isWatched ? '<span class="text-emerald-400">· 已看</span>' : ''}
+                ${isFav ? '<span class="text-gold">· ★</span>' : ''}
+                ${hasNote ? '<span class="text-zinc-300">· 有筆記</span>' : ''}
               </div>
             </div>
           </button>
@@ -603,12 +649,12 @@
         const playlistCol = document.getElementById('playlistColumn');
         const label = document.getElementById('theaterLabel');
         if (state.theaterMode) {
-          playerCol.className = 'lg:col-span-12 flex flex-col gap-4';
-          playlistCol.className = 'lg:col-span-12 rounded-2xl border border-borderline bg-panel flex flex-col overflow-hidden max-h-[520px]';
+          playerCol.className = 'lg:col-span-12 flex flex-col gap-5';
+          playlistCol.className = 'lg:col-span-12 rounded-xl border hairline bg-surface flex flex-col overflow-hidden max-h-[520px]';
           label.textContent = '標準模式';
         } else {
-          playerCol.className = 'lg:col-span-8 flex flex-col gap-4';
-          playlistCol.className = 'lg:col-span-4 rounded-2xl border border-borderline bg-panel flex flex-col overflow-hidden lg:max-h-[calc(100vh-110px)]';
+          playerCol.className = 'lg:col-span-8 flex flex-col gap-5';
+          playlistCol.className = 'lg:col-span-4 rounded-xl border hairline bg-surface flex flex-col overflow-hidden lg:max-h-[calc(100vh-104px)]';
           label.textContent = '劇院模式';
         }
       });
@@ -641,7 +687,7 @@
       });
 
       document.getElementById('platformFilters').addEventListener('click', (e) => {
-        const btn = e.target.closest('.platform-pill');
+        const btn = e.target.closest('.platform-tab');
         if (!btn) return;
         state.platformFilter = btn.dataset.platform;
         renderFilterPills();
@@ -649,7 +695,7 @@
       });
 
       document.getElementById('statusFilters').addEventListener('click', (e) => {
-        const btn = e.target.closest('.status-pill');
+        const btn = e.target.closest('.status-tab');
         if (!btn) return;
         state.statusFilter = btn.dataset.status;
         renderFilterPills();
